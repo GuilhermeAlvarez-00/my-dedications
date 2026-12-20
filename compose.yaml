@@ -1,0 +1,9 @@
+name: my-dedications
+
+services:
+  db:
+    image: postgres:18-trixie
+    env_file:
+      - ./apps/api/.env
+    ports:
+      - "5432:5432"
