@@ -7,9 +7,11 @@ export class StatusUseCase {
   constructor(private statusRepository: StatusRepository) {}
 
   async execute(): Promise<StatusResponse> {
-    const serverVersion = await this.statusRepository.getServerVersion();
-    const maxConnections = await this.statusRepository.getMaxConnections();
-    const openedConnections = await this.statusRepository.getOpenedConnections();
+    const [serverVersion, maxConnections, openedConnections] = await Promise.all([
+      await this.statusRepository.getServerVersion(),
+      await this.statusRepository.getMaxConnections(),
+      await this.statusRepository.getOpenedConnections(),
+    ]);
 
     return {
       dependencies: {

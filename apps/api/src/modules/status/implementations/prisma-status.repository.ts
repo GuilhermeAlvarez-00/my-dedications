@@ -2,40 +2,27 @@ import { Injectable } from "@nestjs/common";
 import { StatusRepository } from "../status.repository.js";
 import { PrismaService } from "../../../database/prisma/prisma.service.js";
 
-export type ServerVersion = {
-  server_version: string;
-}[];
-
-export type MaxConnections = {
-  max_connections: string;
-}[];
-
-export type OpenedConnections = {
-  count: string;
-}[];
-
 @Injectable()
 export class PrismaStatusRepository implements StatusRepository {
   constructor(private prisma: PrismaService) {}
 
   async getServerVersion(): Promise<string> {
-    const result = await this.prisma.$queryRaw<ServerVersion>`SHOW server_version`;
+    const [row] = await this.prisma.$queryRaw<{ server_version: string }[]>`SHOW server_version`;
 
-    return result?.[0]?.server_version ?? "";
+    return row?.server_version ?? "";
   }
 
-  async getMaxConnections(): Promise<string> {
-    const result = await this.prisma.$queryRaw<MaxConnections>`SHOW max_connections`;
+  async getMaxConnections(): Promise<number> {
+    const [row] = await this.prisma.$queryRaw<{ max_connections: string }[]>`SHOW max_connections`;
 
-    return result?.[0]?.max_connections ?? "";
+    return Number(row?.max_connections) || 0;
   }
 
-  async getOpenedConnections(): Promise<string> {
-    const dbName = process.env.POSTGRES_DB;
+  async getOpenedConnections(): Promise<number> {
+    const [row] = await this.prisma.$queryRaw<
+      { count: number }[]
+    >`SELECT count(*)::int FROM pg_stat_activity WHERE datname = current_database();`;
 
-    const result = await this.prisma
-      .$queryRaw<OpenedConnections>`SELECT count(*)::int FROM pg_stat_activity WHERE datname = ${dbName};`;
-
-    return result?.[0]?.count ?? "";
+    return row?.count ?? 0;
   }
 }
