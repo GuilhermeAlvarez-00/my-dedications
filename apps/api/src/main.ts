@@ -2,15 +2,11 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module.js";
 import { ConfigService } from "@nestjs/config";
 import type { Env } from "./config/env.js";
-import { VersioningType } from "@nestjs/common";
+import { configureApp } from "./app.setup.js";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-
-  app.enableShutdownHooks();
-  app.enableVersioning({
-    type: VersioningType.URI,
-  });
+  configureApp(app);
 
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
